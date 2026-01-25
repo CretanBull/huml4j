@@ -9,6 +9,8 @@ import java.util.Arrays;
 import java.util.List;
 import java.util.Map;
 
+import static com.humllang.huml4j.internal.constants.CharacterConstants.*;
+
 public class HumlWriter {
 
     public String stringify(Map<String, Object> obj, StringifyConfig cfg) {

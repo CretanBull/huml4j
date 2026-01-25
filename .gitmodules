@@ -1,0 +1,3 @@
+[submodule "src/test/resources/huml-tests"]
+	path = src/test/resources/huml-tests
+	url = https://github.com/huml-lang/tests.git

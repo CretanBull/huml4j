@@ -1,5 +1,7 @@
 package com.humllang.huml4j.internal.constants;
 
+import java.util.Collections;
+import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
@@ -24,9 +26,9 @@ public class CharacterConstants {
     public static final List<Map<String, Object>> SPECIAL_VALUES = List.of(
             Map.of("true", true),
             Map.of("false", false),
-            Map.of("null", null),
-            Map.of("nan", Double.NaN),
-            Map.of("inf", Double.POSITIVE_INFINITY)
+            new HashMap<>(Map.of("nan", Double.NaN)),
+            new HashMap<>(Map.of("inf", Double.POSITIVE_INFINITY)),
+            new HashMap<>(Collections.singletonMap("null", null))
     );
 
     public static final Map<Character, Character> ESCAPE_CHARS_MAP = Map.of(

@@ -1,6 +1,8 @@
 import com.humllang.huml4j.api.HumlParser;
 import org.junit.jupiter.api.DynamicTest;
+import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.TestFactory;
+import tools.jackson.databind.JsonNode;
 import tools.jackson.databind.ObjectMapper;
 
 import java.io.IOException;
@@ -97,7 +99,14 @@ public class HumlParserTest {
         Path jsonFile = Path.of(humlFile.toString().replace(".huml", ".json"));
         Object jsonResult = OBJECT_MAPPER.readValue(Files.readString(jsonFile), Object.class);
 
-        assertEquals(jsonResult, normalizedHuml, humlFile.getFileName() + " and " + jsonFile.getFileName() + " should be equal");
+        JsonNode expected = OBJECT_MAPPER.valueToTree(jsonResult);
+        JsonNode actual = OBJECT_MAPPER.valueToTree(normalizedHuml);
+
+        assertEquals(
+                expected,
+                actual,
+                humlFile.getFileName() + " and " + jsonFile.getFileName() + " should be equal"
+        );
     }
 
     /* ---------------------------------------------------------
@@ -105,28 +114,29 @@ public class HumlParserTest {
      * --------------------------------------------------------- */
 
     private Object normalizeToJson(Object data) {
-        if (data == null) {
-            return null;
-        }
-
-        if (data instanceof Map<?, ?> map) {
-            Map<String, Object> result = new LinkedHashMap<>();
-            for (var entry : map.entrySet()) {
-                result.put(String.valueOf(entry.getKey()), normalizeToJson(entry.getValue()));
+        switch (data) {
+            case null -> {
+                return null;
             }
-            return result;
-        }
-
-        if (data instanceof List<?> list) {
-            List<Object> result = new ArrayList<>();
-            for (Object val : list) {
-                result.add(normalizeToJson(val));
+            case Map<?, ?> map -> {
+                Map<String, Object> result = new LinkedHashMap<>();
+                for (var entry : map.entrySet()) {
+                    result.put(String.valueOf(entry.getKey()), normalizeToJson(entry.getValue()));
+                }
+                return result;
             }
-            return result;
-        }
-
-        if (data instanceof BigInteger bigInt) {
-            return bigInt.longValue();
+            case List<?> list -> {
+                List<Object> result = new ArrayList<>();
+                for (Object val : list) {
+                    result.add(normalizeToJson(val));
+                }
+                return result;
+            }
+            case BigInteger bigInt -> {
+                return bigInt.longValue();
+            }
+            default -> {
+            }
         }
 
         return data;

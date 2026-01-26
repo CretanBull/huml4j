@@ -4,6 +4,8 @@ import com.humllang.huml4j.internal.enums.DataType;
 import com.humllang.huml4j.internal.exceptions.HumlParserException;
 import com.humllang.huml4j.internal.exceptions.UnsupportedVersionException;
 
+import java.math.BigDecimal;
+import java.math.BigInteger;
 import java.util.*;
 import java.util.function.Supplier;
 
@@ -533,7 +535,17 @@ public class HumlParser {
 
         // Remove underscores and parse
         String numStr = data.substring(start, currentPosition).replace("_", "");
-        return isFloat ? Double.parseDouble(numStr) : Integer.parseInt(numStr);
+        BigDecimal bigDecimal = new BigDecimal(numStr);
+        if (isFloat) {
+            if (bigDecimal.stripTrailingZeros().scale() <= 0) {
+                BigInteger bi = bigDecimal.toBigIntegerExact();
+                if (bi.bitLength() <= 31) return bi.intValue();
+                if (bi.bitLength() <= 63) return bi.longValue();
+                return bi;
+            }
+            return bigDecimal;
+        }
+        return bigDecimal.toBigIntegerExact();
     }
 
     // Parses numbers in non-decimal bases.
@@ -559,9 +571,8 @@ public class HumlParser {
         }
 
         int sign = data.charAt(start) == MINUS_OPERATOR ? -1 : 1;
-        String numStr = data.substring(numStart, currentPosition).replace("_", "");
-
-        return sign * Integer.parseInt(numStr, base.intValue());
+        String numStr = data.substring(numStart, currentPosition).replaceAll(String.valueOf(UNDERSCORE), "");
+        return sign * Long.parseLong(numStr, base.intValue());
     }
 
     private void skipBlankLines() {
@@ -576,7 +587,7 @@ public class HumlParser {
                 return;
             }
 
-            if (data.charAt(currentPosition) != NEWLINE && data.charAt(currentPosition) != HASH) {
+            if (!List.of(NEWLINE, HASH).contains(data.charAt(currentPosition))) {
                 return; // Since content is found
             }
 
@@ -603,9 +614,7 @@ public class HumlParser {
             }
 
             currentPosition++;
-            if (!isEndOfDocument()
-                    && data.charAt(currentPosition) != NEWLINE
-                    && data.charAt(currentPosition) == WHITE_SPACE) {
+            if (!isEndOfDocument() && !List.of(WHITE_SPACE, NEWLINE).contains(data.charAt(currentPosition))) {
                 throw new HumlParserException("comment hash '#' must be followed by a space", currentLine);
             }
         } else {
@@ -702,9 +711,9 @@ public class HumlParser {
 
     private boolean hasInlineDict() {
         int pos = currentPosition;
-        while (pos < data.length() && data.charAt(currentPosition) != NEWLINE && data.charAt(currentPosition) != HASH) {
-            if (data.charAt(currentPosition) == COLON) {
-                if (pos + 1 >= data.length() || data.charAt(currentPosition + 1) != COLON) {
+        while (pos < data.length() && data.charAt(pos) != NEWLINE && data.charAt(pos) != HASH) {
+            if (data.charAt(pos) == COLON) {
+                if (pos + 1 >= data.length() || data.charAt(pos + 1) != COLON) {
                     return true;
                 }
             }

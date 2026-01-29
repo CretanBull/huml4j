@@ -9,9 +9,10 @@ import java.math.BigInteger;
 import java.util.*;
 import java.util.function.Supplier;
 
+import static com.humllang.huml4j.internal.constants.CharacterConstants.*;
 import static com.humllang.huml4j.internal.constants.NumericConstants.*;
 import static com.humllang.huml4j.internal.constants.OperatorConstants.*;
-import static com.humllang.huml4j.internal.constants.CharacterConstants.*;
+import static com.humllang.huml4j.internal.constants.VersionConstants.*;
 
 public class HumlParser {
 
@@ -30,28 +31,7 @@ public class HumlParser {
             throw new RuntimeException("empty document is undefined");
         }
 
-        if (peekString("%HUML")) {
-            moveCursorBy(5);
-
-            if (!isEndOfDocument() && data.charAt(currentPosition) == WHITE_SPACE) {
-                moveCursorBy(1);
-
-                int startPosition = currentPosition;
-                while (!isEndOfDocument() && !ESCAPE_CHARS.contains(data.charAt(currentPosition))) {
-                    currentPosition++;
-                }
-
-                if (currentPosition > startPosition) {
-                    String version = data.substring(startPosition, currentPosition);
-                    if (!version.equalsIgnoreCase("v0.2.0")) {
-                        throw new UnsupportedVersionException(version);
-                    }
-                }
-            }
-
-            consumeLine();
-        }
-
+        checkVersion();
         skipBlankLines();
 
         if (isEndOfDocument()) {
@@ -70,8 +50,31 @@ public class HumlParser {
             throw new HumlParserException("':' indicator not allowed at document root", currentLine);
         }
 
-        java.util.function.Supplier<Object> handler = getHandler();
-        return handler.get();
+        return getHandler().get();
+    }
+
+    private void checkVersion() {
+        if (peekString(VERSION_HEADER)) {
+            moveCursorBy(5);
+
+            if (!isEndOfDocument() && data.charAt(currentPosition) == WHITE_SPACE) {
+                moveCursorBy(1);
+
+                int startPosition = currentPosition;
+                while (!isEndOfDocument() && !ESCAPE_CHARS.contains(data.charAt(currentPosition))) {
+                    currentPosition++;
+                }
+
+                if (currentPosition > startPosition) {
+                    String version = data.substring(startPosition, currentPosition);
+                    if (!version.equalsIgnoreCase(VERSION_NUMBER)) {
+                        throw new UnsupportedVersionException(version);
+                    }
+                }
+            }
+
+            consumeLine();
+        }
     }
 
     private Supplier<Object> getHandler() {
@@ -118,10 +121,10 @@ public class HumlParser {
         }
 
         Map<Supplier<Boolean>, DataType> rootTypeMap = new HashMap<>() {{
-                put(() -> peekString("[]"), DataType.EMPTY_LIST);
-                put(() -> peekString("{}"), DataType.EMPTY_DICT);
-                put(() -> peekChar(currentPosition) == HYPHEN, DataType.MULTILINE_LIST);
-                put(() -> hasInlineListAtRoot(), DataType.INLINE_LIST);
+            put(() -> peekString("[]"), DataType.EMPTY_LIST);
+            put(() -> peekString("{}"), DataType.EMPTY_DICT);
+            put(() -> peekChar(currentPosition) == HYPHEN, DataType.MULTILINE_LIST);
+            put(() -> hasInlineListAtRoot(), DataType.INLINE_LIST);
         }};
 
         for (Map.Entry<Supplier<Boolean>, DataType> entry : rootTypeMap.entrySet()) {
@@ -733,7 +736,8 @@ public class HumlParser {
         int commentIdx = data.indexOf(HASH, currentPosition);
         int end = Math.min(
                 lineEnd == -1 ? data.length() : lineEnd,
-                commentIdx == -1 ? data.length() : commentIdx);
+                commentIdx == -1 ? data.length() : commentIdx
+        );
 
         String line = data.substring(currentPosition, end);
         boolean hasColon = line.contains(String.valueOf(COLON)) && !line.contains(DOUBLE_COLON);
@@ -744,9 +748,9 @@ public class HumlParser {
         // Check if there's any content after this line (excluding blank lines and comments)
         boolean hasRemContent = Arrays.stream(data.substring(lineEnd == -1 ? data.length() : lineEnd)
                 .split(String.valueOf(NEWLINE))).skip(1L).anyMatch(remContentLine -> {
-                    String trimmed = remContentLine.trim();
-                    return !trimmed.isBlank() && !trimmed.startsWith(String.valueOf(HASH));
-                });
+            String trimmed = remContentLine.trim();
+            return !trimmed.isBlank() && !trimmed.startsWith(String.valueOf(HASH));
+        });
 
         return !hasRemContent;
     }

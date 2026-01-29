@@ -1,16 +1,17 @@
-import com.humllang.huml4j.api.HumlParser;
+package com.humllang.huml4j.api;
+
 import org.junit.jupiter.api.DynamicTest;
-import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.TestFactory;
+import tools.jackson.databind.DeserializationFeature;
 import tools.jackson.databind.JsonNode;
 import tools.jackson.databind.ObjectMapper;
+import tools.jackson.databind.json.JsonMapper;
 
 import java.io.IOException;
-import java.math.BigInteger;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.ArrayList;
-import java.util.LinkedHashMap;
+
 import java.util.List;
 import java.util.Map;
 import java.util.stream.Stream;
@@ -20,7 +21,10 @@ import static org.junit.jupiter.api.Assertions.fail;
 
 public class HumlParserTest {
 
-    private static final ObjectMapper OBJECT_MAPPER = new ObjectMapper();
+    private static final ObjectMapper OBJECT_MAPPER = JsonMapper.builder()
+                .enable(DeserializationFeature.USE_LONG_FOR_INTS)
+                .enable(DeserializationFeature.USE_BIG_DECIMAL_FOR_FLOATS)
+                .build();
 
     @TestFactory
     Stream<DynamicTest> assertions() throws IOException {
@@ -93,14 +97,9 @@ public class HumlParserTest {
     private void testDocument(Path humlFile) throws IOException {
         String humlContent = Files.readString(humlFile);
         HumlParser humlParser = new HumlParser(humlContent);
-        Object humlResult = humlParser.parse();
-        Object normalizedHuml = normalizeToJson(humlResult);
-
+        JsonNode actual = OBJECT_MAPPER.readTree(OBJECT_MAPPER.writeValueAsString(humlParser.parse()));
         Path jsonFile = Path.of(humlFile.toString().replace(".huml", ".json"));
-        Object jsonResult = OBJECT_MAPPER.readValue(Files.readString(jsonFile), Object.class);
-
-        JsonNode expected = OBJECT_MAPPER.valueToTree(jsonResult);
-        JsonNode actual = OBJECT_MAPPER.valueToTree(normalizedHuml);
+        JsonNode expected = OBJECT_MAPPER.readTree(jsonFile.toFile());
 
         assertEquals(
                 expected,
@@ -109,36 +108,4 @@ public class HumlParserTest {
         );
     }
 
-    /* ---------------------------------------------------------
-     * Normalization logic
-     * --------------------------------------------------------- */
-
-    private Object normalizeToJson(Object data) {
-        switch (data) {
-            case null -> {
-                return null;
-            }
-            case Map<?, ?> map -> {
-                Map<String, Object> result = new LinkedHashMap<>();
-                for (var entry : map.entrySet()) {
-                    result.put(String.valueOf(entry.getKey()), normalizeToJson(entry.getValue()));
-                }
-                return result;
-            }
-            case List<?> list -> {
-                List<Object> result = new ArrayList<>();
-                for (Object val : list) {
-                    result.add(normalizeToJson(val));
-                }
-                return result;
-            }
-            case BigInteger bigInt -> {
-                return bigInt.longValue();
-            }
-            default -> {
-            }
-        }
-
-        return data;
-    }
 }

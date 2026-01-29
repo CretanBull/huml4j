@@ -71,10 +71,6 @@ public class HumlParser {
         }
 
         java.util.function.Supplier<Object> handler = getHandler();
-        if (handler == null) {
-            throw new HumlParserException("internal error: unknown document type", currentLine);
-        }
-
         return handler.get();
     }
 
@@ -113,8 +109,6 @@ public class HumlParser {
                 consumeLine();
                 return assertRootEnd(val, "root scalar value");
             };
-
-            default -> null;
         };
     }
 
@@ -124,10 +118,10 @@ public class HumlParser {
         }
 
         Map<Supplier<Boolean>, DataType> rootTypeMap = new HashMap<>() {{
-            put(() -> peekString("[]"), DataType.EMPTY_LIST);
-            put(() -> peekString("{}"), DataType.EMPTY_DICT);
-            put(() -> peekChar(currentPosition) == HYPHEN, DataType.MULTILINE_LIST);
-            put(() -> hasInlineListAtRoot(), DataType.INLINE_LIST);
+                put(() -> peekString("[]"), DataType.EMPTY_LIST);
+                put(() -> peekString("{}"), DataType.EMPTY_DICT);
+                put(() -> peekChar(currentPosition) == HYPHEN, DataType.MULTILINE_LIST);
+                put(() -> hasInlineListAtRoot(), DataType.INLINE_LIST);
         }};
 
         for (Map.Entry<Supplier<Boolean>, DataType> entry : rootTypeMap.entrySet()) {
@@ -146,7 +140,7 @@ public class HumlParser {
     }
 
     private Object parseMultilineDict(int indent) {
-        Map<String, Object> out = new HashMap<>();
+        Map<String, Object> out = new LinkedHashMap<>();
 
         while (true) {
             skipBlankLines();
@@ -238,7 +232,6 @@ public class HumlParser {
         return data.charAt(currentPosition) == HYPHEN ? DataType.MULTILINE_LIST : DataType.MULTILINE_DICT;
     }
 
-
     private Object parseVector(int indent) {
         // Save position to check for multiline vs inline.
         int startPos = currentPosition;
@@ -280,7 +273,7 @@ public class HumlParser {
     }
 
     private Object parseInlineVectorContents(DataType dataType) {
-        var result = dataType == DataType.INLINE_DICT ? new HashMap<>() : new ArrayList<>();
+        var result = dataType == DataType.INLINE_DICT ? new LinkedHashMap<>() : new ArrayList<>();
         boolean isFirst = true;
 
         while (!isEndOfDocument()
@@ -458,7 +451,7 @@ public class HumlParser {
 
     // Parses """ (preserves preceding space) multiline strings.
     private String parseMultilineString(int keyIndent) {
-        String delimiter = data.substring(currentPosition, currentPosition + 1);
+        String delimiter = data.substring(currentPosition, currentPosition + 3);
         moveCursorBy(3);
         consumeLine();
 
@@ -485,11 +478,12 @@ public class HumlParser {
 
             currentPosition = lineStartPosition;
             String lineContent = consumeLineContent();
-            lines.add(processLine(lineContent, lineIndent));
+            lines.add(processLine(lineContent, keyIndent));
         }
 
         throw new HumlParserException("unclosed multiline string", currentLine);
     }
+
 
     private Number parseNumber() {
         int start = currentPosition;
@@ -511,9 +505,7 @@ public class HumlParser {
             }
         }
 
-        // Parse decimal number
         boolean isFloat = false;
-
         while (!isEndOfDocument()) {
             c = data.charAt(currentPosition);
 
@@ -533,19 +525,26 @@ public class HumlParser {
             }
         }
 
-        // Remove underscores and parse
         String numStr = data.substring(start, currentPosition).replace("_", "");
-        BigDecimal bigDecimal = new BigDecimal(numStr);
+        BigDecimal bd = new BigDecimal(numStr);
+
         if (isFloat) {
-            if (bigDecimal.stripTrailingZeros().scale() <= 0) {
-                BigInteger bi = bigDecimal.toBigIntegerExact();
-                if (bi.bitLength() <= 31) return bi.intValue();
-                if (bi.bitLength() <= 63) return bi.longValue();
-                return bi;
+            bd = bd.stripTrailingZeros();
+            if (bd.scale() <= 0) {
+                try {
+                    long l = bd.longValueExact();
+                    return l;
+                } catch (ArithmeticException _) {
+                    return bd;
+                }
             }
-            return bigDecimal;
+
+            return bd;
         }
-        return bigDecimal.toBigIntegerExact();
+        BigInteger bi = bd.toBigIntegerExact();
+        if (bi.bitLength() <= 31) return bi.intValue();
+        if (bi.bitLength() <= 63) return bi.longValue();
+        return bi;
     }
 
     // Parses numbers in non-decimal bases.
@@ -555,9 +554,9 @@ public class HumlParser {
 
         // Define validators for different bases
         Map<Integer, java.util.function.Predicate<Character>> validators = Map.of(
-                16, this::isHex,                            // Hexadecimal
-                8, c -> c >= '0' && c <= '7',         // Octal
-                2, c -> c == '0' || c == '1'          // Binary
+                16, this::isHex,                // Hexadecimal
+                8, c -> c >= '0' && c <= '7',   // Octal
+                2, c -> c == '0' || c == '1'    // Binary
         );
 
         java.util.function.Predicate<Character> isValid = validators.get(base.intValue());
@@ -745,9 +744,9 @@ public class HumlParser {
         // Check if there's any content after this line (excluding blank lines and comments)
         boolean hasRemContent = Arrays.stream(data.substring(lineEnd == -1 ? data.length() : lineEnd)
                 .split(String.valueOf(NEWLINE))).skip(1L).anyMatch(remContentLine -> {
-            String trimmed = remContentLine.trim();
-            return !trimmed.isBlank() && !trimmed.startsWith(String.valueOf(HASH));
-        });
+                    String trimmed = remContentLine.trim();
+                    return !trimmed.isBlank() && !trimmed.startsWith(String.valueOf(HASH));
+                });
 
         return !hasRemContent;
     }
@@ -798,8 +797,8 @@ public class HumlParser {
         return s.trim().isEmpty();
     }
 
-    private String processLine(String content, int lineIndent) {
-        int requiredIndent = lineIndent + 2;
+    private String processLine(String content, int keyIndent) {
+        int requiredIndent = keyIndent + 2;
         if (content.length() >= requiredIndent && isSpaceString(content.substring(0, requiredIndent))) {
             return content.substring(requiredIndent);
         }

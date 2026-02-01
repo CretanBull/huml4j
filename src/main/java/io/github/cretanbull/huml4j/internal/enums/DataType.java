@@ -1,4 +1,4 @@
-package io.github.huml4j.internal.enums;
+package io.github.cretanbull.huml4j.internal.enums;
 
 /**
  * Enumeration of data types supported by the HUML parser.

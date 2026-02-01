@@ -1,4 +1,4 @@
 module huml4j {
-    exports io.github.huml4j.api;
-    exports io.github.huml4j.config;
+    exports io.github.cretanbull.huml4j.api;
+    exports io.github.cretanbull.huml4j.config;
 }

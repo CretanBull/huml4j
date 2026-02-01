@@ -1,4 +1,4 @@
-package io.github.huml4j.internal.constants;
+package io.github.cretanbull.huml4j.internal.constants;
 
 import java.util.Collections;
 import java.util.HashMap;

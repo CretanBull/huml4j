@@ -1,4 +1,4 @@
-package io.github.huml4j.internal.utils;
+package io.github.cretanbull.huml4j.internal.utils;
 
 /**
  * Utility class for string manipulation operations.

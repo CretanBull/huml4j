@@ -1,4 +1,4 @@
-package io.github.huml4j.internal.constants;
+package io.github.cretanbull.huml4j.internal.constants;
 
 public class VersionConstants {
     public static final String VERSION_HEADER = "%HUML";

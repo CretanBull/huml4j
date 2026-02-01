@@ -1,8 +1,8 @@
-package io.github.huml4j.api;
+package io.github.cretanbull.huml4j.api;
 
-import io.github.huml4j.config.StringifyConfig;
-import io.github.huml4j.internal.constants.RegexConstants;
-import io.github.huml4j.internal.exceptions.HumlWriterException;
+import io.github.cretanbull.huml4j.config.StringifyConfig;
+import io.github.cretanbull.huml4j.internal.constants.RegexConstants;
+import io.github.cretanbull.huml4j.internal.exceptions.HumlWriterException;
 
 import java.math.BigDecimal;
 import java.math.BigInteger;
@@ -11,7 +11,7 @@ import java.util.Arrays;
 import java.util.List;
 import java.util.Map;
 
-import static io.github.huml4j.internal.constants.CharacterConstants.*;
+import static io.github.cretanbull.huml4j.internal.constants.CharacterConstants.*;
 
 public class HumlWriter {
 

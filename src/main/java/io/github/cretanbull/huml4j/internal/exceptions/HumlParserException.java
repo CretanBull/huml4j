@@ -1,4 +1,4 @@
-package io.github.huml4j.internal.exceptions;
+package io.github.cretanbull.huml4j.internal.exceptions;
 
 public class HumlParserException extends RuntimeException {
     private final int lineNumber;

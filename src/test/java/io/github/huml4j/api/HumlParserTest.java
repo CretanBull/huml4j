@@ -1,4 +1,4 @@
-package com.humllang.huml4j.api;
+package io.github.huml4j.api;
 
 import org.junit.jupiter.api.DynamicTest;
 import org.junit.jupiter.api.TestFactory;

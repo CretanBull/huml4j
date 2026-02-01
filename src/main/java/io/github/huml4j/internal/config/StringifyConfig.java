@@ -1,4 +1,4 @@
-package com.humllang.huml4j.internal.config;
+package io.github.huml4j.internal.config;
 
 public record StringifyConfig(Boolean includeVersion) {
 }

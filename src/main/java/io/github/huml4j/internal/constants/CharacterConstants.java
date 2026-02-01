@@ -1,4 +1,4 @@
-package com.humllang.huml4j.internal.constants;
+package io.github.huml4j.internal.constants;
 
 import java.util.Collections;
 import java.util.HashMap;
@@ -22,7 +22,6 @@ public class CharacterConstants {
     public static final String TRIPLE_QUOTE = "\"\"\"";
 
     public static final List<Character> ESCAPE_CHARS = List.of(WHITE_SPACE, HASH, NEWLINE);
-
     public static final List<Map<String, Object>> SPECIAL_VALUES = List.of(
             Map.of("true", true),
             Map.of("false", false),

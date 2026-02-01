@@ -45,14 +45,14 @@ mvn clean install
 ### Parsing HUML
 
 ```java
-import com.humllang.huml4j.api.HumlParser;
+import api.io.github.huml4j.HumlParser;
 
 String humlData = """
-user:
-  name: "John Doe"
-  age: 30
-  roles:: admin, user, moderator
-""";
+        user:
+          name: "John Doe"
+          age: 30
+          roles:: admin, user, moderator
+        """;
 
 HumlParser parser = new HumlParser(humlData);
 Object result = parser.parse();
@@ -61,12 +61,16 @@ Object result = parser.parse();
 ### Writing HUML
 
 ```java
-import com.humllang.huml4j.api.HumlWriter;
-import com.humllang.huml4j.internal.config.StringifyConfig;
+import api.io.github.huml4j.HumlWriter;
+import config.internal.io.github.huml4j.StringifyConfig;
 
 Map<String, Object> data = new HashMap<>();
-data.put("name", "John Doe");
-data.put("age", 30);
+data.
+
+put("name","John Doe");
+data.
+
+put("age",30);
 
 HumlWriter writer = new HumlWriter();
 StringifyConfig config = new StringifyConfig(true); // Include version header

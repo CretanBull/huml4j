@@ -1,4 +1,4 @@
-package com.humllang.huml4j.internal.exceptions;
+package io.github.huml4j.internal.exceptions;
 
 public class UnsupportedVersionException extends RuntimeException {
     public UnsupportedVersionException(String unsupportedVersion) {

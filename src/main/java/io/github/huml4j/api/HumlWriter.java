@@ -1,15 +1,15 @@
-package com.humllang.huml4j.api;
+package io.github.huml4j.api;
 
-import com.humllang.huml4j.internal.config.StringifyConfig;
-import com.humllang.huml4j.internal.constants.RegexConstants;
-import com.humllang.huml4j.internal.exceptions.HumlWriterException;
+import io.github.huml4j.internal.config.StringifyConfig;
+import io.github.huml4j.internal.constants.RegexConstants;
+import io.github.huml4j.internal.exceptions.HumlWriterException;
 
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
 import java.util.Map;
 
-import static com.humllang.huml4j.internal.constants.CharacterConstants.*;
+import static io.github.huml4j.internal.constants.CharacterConstants.*;
 
 public class HumlWriter {
 

@@ -1,19 +1,19 @@
-package com.humllang.huml4j.api;
+package io.github.huml4j.api;
 
-import com.humllang.huml4j.internal.enums.DataType;
-import com.humllang.huml4j.internal.exceptions.HumlParserException;
-import com.humllang.huml4j.internal.exceptions.UnsupportedVersionException;
+import io.github.huml4j.internal.enums.DataType;
+import io.github.huml4j.internal.exceptions.HumlParserException;
+import io.github.huml4j.internal.exceptions.UnsupportedVersionException;
 
 import java.math.BigDecimal;
 import java.math.BigInteger;
 import java.util.*;
 import java.util.function.Supplier;
 
-import static com.humllang.huml4j.internal.constants.CharacterConstants.*;
-import static com.humllang.huml4j.internal.constants.NumericConstants.*;
-import static com.humllang.huml4j.internal.constants.OperatorConstants.*;
-import static com.humllang.huml4j.internal.constants.VersionConstants.*;
-import static com.humllang.huml4j.internal.utils.StringUtils.substring;
+import static io.github.huml4j.internal.constants.CharacterConstants.*;
+import static io.github.huml4j.internal.constants.NumericConstants.*;
+import static io.github.huml4j.internal.constants.OperatorConstants.*;
+import static io.github.huml4j.internal.constants.VersionConstants.*;
+import static io.github.huml4j.internal.utils.StringUtils.substring;
 
 public class HumlParser {
 

@@ -1,4 +1,4 @@
-package com.humllang.huml4j.internal.constants;
+package io.github.huml4j.internal.constants;
 
 import java.util.List;
 import java.util.Map;

@@ -13,6 +13,7 @@ import static com.humllang.huml4j.internal.constants.CharacterConstants.*;
 import static com.humllang.huml4j.internal.constants.NumericConstants.*;
 import static com.humllang.huml4j.internal.constants.OperatorConstants.*;
 import static com.humllang.huml4j.internal.constants.VersionConstants.*;
+import static com.humllang.huml4j.internal.utils.StringUtils.substring;
 
 public class HumlParser {
 
@@ -66,7 +67,7 @@ public class HumlParser {
                 }
 
                 if (currentPosition > startPosition) {
-                    String version = data.substring(startPosition, currentPosition);
+                    String version = substring(data, startPosition, currentPosition);
                     if (!version.equalsIgnoreCase(VERSION_NUMBER)) {
                         throw new UnsupportedVersionException(version);
                     }
@@ -108,7 +109,7 @@ public class HumlParser {
             );
 
             case DataType.SCALAR -> () -> {
-                int val = (int) parseValue(0);
+                var val = parseValue(0);
                 consumeLine();
                 return assertRootEnd(val, "root scalar value");
             };
@@ -343,7 +344,7 @@ public class HumlParser {
             throw new HumlParserException("expected a key", currentLine);
         }
 
-        return data.substring(startPosition, currentPosition);
+        return substring(data, startPosition, currentPosition);
     }
 
     private String parseIndicator() {
@@ -454,7 +455,7 @@ public class HumlParser {
 
     // Parses """ (preserves preceding space) multiline strings.
     private String parseMultilineString(int keyIndent) {
-        String delimiter = data.substring(currentPosition, currentPosition + 3);
+        String delimiter = substring(data, currentPosition, currentPosition + 3);
         moveCursorBy(3);
         consumeLine();
 
@@ -528,15 +529,14 @@ public class HumlParser {
             }
         }
 
-        String numStr = data.substring(start, currentPosition).replace("_", "");
+        String numStr = substring(data, start, currentPosition).replace("_", "");
         BigDecimal bd = new BigDecimal(numStr);
 
         if (isFloat) {
             bd = bd.stripTrailingZeros();
             if (bd.scale() <= 0) {
                 try {
-                    long l = bd.longValueExact();
-                    return l;
+                    return bd.longValueExact();
                 } catch (ArithmeticException _) {
                     return bd;
                 }
@@ -573,7 +573,7 @@ public class HumlParser {
         }
 
         int sign = data.charAt(start) == MINUS_OPERATOR ? -1 : 1;
-        String numStr = data.substring(numStart, currentPosition).replaceAll(String.valueOf(UNDERSCORE), "");
+        String numStr = substring(data, numStart, currentPosition).replaceAll(String.valueOf(UNDERSCORE), "");
         return sign * Long.parseLong(numStr, base.intValue());
     }
 
@@ -623,7 +623,7 @@ public class HumlParser {
             throw new HumlParserException("unexpected content at end of line", currentLine);
         }
 
-        String remLine = data.substring(currentPosition, data.indexOf(NEWLINE, currentPosition));
+        String remLine = substring(data, currentPosition, data.indexOf(NEWLINE, currentPosition));
         if (remLine.endsWith(String.valueOf(WHITE_SPACE)) && !remLine.isEmpty()) {
             throw new HumlParserException("trailing spaces are not allowed", currentLine);
         }
@@ -641,12 +641,12 @@ public class HumlParser {
         int contentStart = currentPosition;
         int nextNewLine = data.indexOf(NEWLINE, currentPosition);
         if (nextNewLine == -1) {
-            String content = data.substring(contentStart);
+            String content = substring(data, contentStart);
             currentPosition = data.length();
             return content;
         }
 
-        String content = data.substring(contentStart, nextNewLine);
+        String content = substring(data, contentStart, nextNewLine);
         currentPosition = nextNewLine + 1;
         currentLine++;
         return content;
@@ -725,7 +725,7 @@ public class HumlParser {
     }
 
     private boolean hasInlineListAtRoot() {
-        String line = data.substring(currentPosition, data.indexOf(NEWLINE, currentPosition));
+        String line = substring(data, currentPosition, data.indexOf(NEWLINE, currentPosition));
         int commentIdx = line.indexOf(HASH);
         String content = commentIdx >= 0 ? line.substring(0, commentIdx) : line;
         return content.contains(String.valueOf(COMMA)) && !content.contains(String.valueOf(COLON));
@@ -739,14 +739,14 @@ public class HumlParser {
                 commentIdx == -1 ? data.length() : commentIdx
         );
 
-        String line = data.substring(currentPosition, end);
+        String line = substring(data, currentPosition, end);
         boolean hasColon = line.contains(String.valueOf(COLON)) && !line.contains(DOUBLE_COLON);
         boolean hasComma = line.contains(String.valueOf(COMMA));
 
         if (!(hasColon && hasComma)) return false;
 
         // Check if there's any content after this line (excluding blank lines and comments)
-        boolean hasRemContent = Arrays.stream(data.substring(lineEnd == -1 ? data.length() : lineEnd)
+        boolean hasRemContent = Arrays.stream(substring(data, lineEnd == -1 ? data.length() : lineEnd)
                 .split(String.valueOf(NEWLINE))).skip(1L).anyMatch(remContentLine -> {
             String trimmed = remContentLine.trim();
             return !trimmed.isBlank() && !trimmed.startsWith(String.valueOf(HASH));

@@ -22,15 +22,15 @@ import static org.junit.jupiter.api.Assertions.fail;
 public class HumlParserTest {
 
     private static final ObjectMapper OBJECT_MAPPER = JsonMapper.builder()
-                .enable(DeserializationFeature.USE_LONG_FOR_INTS)
-                .enable(DeserializationFeature.USE_BIG_DECIMAL_FOR_FLOATS)
-                .build();
+            .enable(DeserializationFeature.USE_LONG_FOR_INTS)
+            .enable(DeserializationFeature.USE_BIG_DECIMAL_FOR_FLOATS)
+            .build();
 
     @TestFactory
     Stream<DynamicTest> assertions() throws IOException {
         Path assertionsDir = Path.of("src/test/resources/huml-tests/assertions");
         try (Stream<Path> files = Files.list(assertionsDir)) {
-            return files.filter(p -> p.toString().endsWith(".json")).flatMap(this::loadAssertionTests);
+            return files.filter(p -> p.toString().endsWith(".json")).flatMap(this::loadAssertionTests).toList().stream();
         }
     }
 

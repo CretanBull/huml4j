@@ -35,29 +35,36 @@ public class HumlWriter {
     }
 
     private void toValue(Object value, int indent, List<String> lines, boolean isRootLevel) {
-        if (value == null) {
-            String newLastValues = lines.getLast() + "null";
-            lines.set(lines.size() - 1, newLastValues);
-            return;
-        }
-
-        if (value instanceof Boolean) {
-            String newLastValues = lines.getLast() + value;
-            lines.set(lines.size() - 1, newLastValues);
-            return;
-        } else if (value instanceof Number) {
-            String newLastValues = lines.getLast() + formatNumber((Number) value);
-            lines.set(lines.size() - 1, newLastValues);
-            return;
-        } else if (value instanceof String) {
-            toString((String) value, indent, lines);
-            return;
-        } else if (value instanceof List) {
-            toArray((List<Object>) value, indent, lines, isRootLevel);
-            return;
-        } else if (value instanceof Map) {
-            toObject((Map<String, Object>) value, indent, lines, isRootLevel);
-            return;
+        switch (value) {
+            case null -> {
+                String newLastValues = lines.getLast() + "null";
+                lines.set(lines.size() - 1, newLastValues);
+                return;
+            }
+            case Boolean b -> {
+                String newLastValues = lines.getLast() + value;
+                lines.set(lines.size() - 1, newLastValues);
+                return;
+            }
+            case Number number -> {
+                String newLastValues = lines.getLast() + formatNumber(number);
+                lines.set(lines.size() - 1, newLastValues);
+                return;
+            }
+            case String s -> {
+                toString(s, indent, lines);
+                return;
+            }
+            case List list -> {
+                toArray((List<Object>) value, indent, lines, isRootLevel);
+                return;
+            }
+            case Map map -> {
+                toObject((Map<String, Object>) value, indent, lines, isRootLevel);
+                return;
+            }
+            default -> {
+            }
         }
 
         throw new HumlWriterException("Unsupported value type: " + value.getClass().getName());

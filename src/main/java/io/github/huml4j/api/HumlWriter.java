@@ -1,6 +1,6 @@
 package io.github.huml4j.api;
 
-import io.github.huml4j.internal.config.StringifyConfig;
+import io.github.huml4j.config.StringifyConfig;
 import io.github.huml4j.internal.constants.RegexConstants;
 import io.github.huml4j.internal.exceptions.HumlWriterException;
 
@@ -39,35 +39,28 @@ public class HumlWriter {
             case null -> {
                 String newLastValues = lines.getLast() + "null";
                 lines.set(lines.size() - 1, newLastValues);
-                return;
             }
             case Boolean b -> {
                 String newLastValues = lines.getLast() + value;
                 lines.set(lines.size() - 1, newLastValues);
-                return;
             }
             case Number number -> {
                 String newLastValues = lines.getLast() + formatNumber(number);
                 lines.set(lines.size() - 1, newLastValues);
-                return;
             }
             case String s -> {
                 toString(s, indent, lines);
-                return;
             }
             case List list -> {
                 toArray((List<Object>) value, indent, lines, isRootLevel);
-                return;
             }
             case Map map -> {
                 toObject((Map<String, Object>) value, indent, lines, isRootLevel);
-                return;
             }
             default -> {
+                throw new HumlWriterException("Unsupported value type: " + value.getClass().getName());
             }
         }
-
-        throw new HumlWriterException("Unsupported value type: " + value.getClass().getName());
     }
 
     private String formatNumber(Number value) {

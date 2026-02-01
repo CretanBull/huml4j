@@ -1,6 +1,6 @@
 package io.github.huml4j.api;
 
-import io.github.huml4j.internal.config.StringifyConfig;
+import io.github.huml4j.config.StringifyConfig;
 import org.junit.jupiter.api.Test;
 import tools.jackson.databind.DeserializationFeature;
 import tools.jackson.databind.JsonNode;

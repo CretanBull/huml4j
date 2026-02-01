@@ -27,6 +27,17 @@ public class HumlParser {
         this.currentLine = 0;
     }
 
+    /**
+     * Parses the HUML document and returns the root object.
+     *
+     * @return the parsed root object (scalar, list, or map)
+     * @throws RuntimeException            if the document is null or empty
+     * @throws HumlParserException         if the document structure is invalid, including:
+     *                                     - empty documents
+     *                                     - root elements with indentation
+     *                                     - invalid root indicators ('::' or ':' without key-value pair)
+     * @throws UnsupportedVersionException if the document version is not supported
+     */
     public Object parse() {
         if (data == null || data.isEmpty()) {
             throw new RuntimeException("empty document is undefined");

@@ -15,6 +15,13 @@ import static io.github.huml4j.internal.constants.CharacterConstants.*;
 
 public class HumlWriter {
 
+    /**
+     * Converts a map object to its HUML string representation.
+     *
+     * @param obj the map to stringify
+     * @param cfg the configuration for stringification (can be null)
+     * @return the HUML formatted string
+     */
     public String stringify(Map<String, Object> obj, StringifyConfig cfg) {
         List<String> lines = new ArrayList<>();
         if (cfg != null && cfg.includeVersion()) {

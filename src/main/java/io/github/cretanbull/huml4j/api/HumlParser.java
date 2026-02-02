@@ -15,12 +15,20 @@ import static io.github.cretanbull.huml4j.internal.constants.OperatorConstants.*
 import static io.github.cretanbull.huml4j.internal.constants.VersionConstants.*;
 import static io.github.cretanbull.huml4j.internal.utils.StringUtils.substring;
 
+/**
+ * A parser for HUML (Human-Usable Markup Language) documents.
+ */
 public class HumlParser {
 
     private final String data;
     private int currentLine;
     private int currentPosition;
 
+    /**
+     * Constructs a HumlParser with the given HUML document data.
+     *
+     * @param data the HUML document as a string
+     */
     public HumlParser(String data) {
         this.data = data;
         this.currentPosition = 0;

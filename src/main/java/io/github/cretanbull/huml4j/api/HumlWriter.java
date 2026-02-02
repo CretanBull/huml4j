@@ -13,7 +13,16 @@ import java.util.Map;
 
 import static io.github.cretanbull.huml4j.internal.constants.CharacterConstants.*;
 
+/**
+ * HUML writer that converts map objects to HUML formatted strings.
+ */
 public class HumlWriter {
+
+    /**
+     * Constructs a new {@code HumlWriter}.
+     */
+    public HumlWriter() {
+    }
 
     /**
      * Converts a map object to its HUML string representation.
